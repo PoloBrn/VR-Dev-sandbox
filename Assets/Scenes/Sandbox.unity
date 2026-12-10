@@ -1370,7 +1370,7 @@ MonoBehaviour:
   m_SmoothRotation: 0
   m_SmoothRotationAmount: 8
   m_TightenRotation: 0.1
-  m_TrackScale: 1
+  m_TrackScale: 0
   m_SmoothScale: 0
   m_SmoothScaleAmount: 8
   m_TightenScale: 0.1
@@ -1399,7 +1399,7 @@ MonoBehaviour:
   m_StartingSingleGrabTransformers: []
   m_StartingMultipleGrabTransformers: []
   m_AddDefaultGrabTransformers: 1
-  m_FarAttachMode: 0
+  m_FarAttachMode: 1
   m_LimitLinearVelocity: 0
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
@@ -2245,6 +2245,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5267792762416664612, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
   m_PrefabInstance: {fileID: 3758373517489072460}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1040527105 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 913137526207029145, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+  m_PrefabInstance: {fileID: 3758373517489072460}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6803edce0201f574f923fd9d10e5b30a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1079053480
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3214,6 +3225,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1831815305066211668, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
   m_PrefabInstance: {fileID: 3758373517489072460}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1722067251 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3266088117620931456, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+  m_PrefabInstance: {fileID: 3758373517489072460}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6803edce0201f574f923fd9d10e5b30a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &1724554753 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 913137525782647779, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
@@ -3808,6 +3830,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 124294195897409580, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: m_StartingGroupMembers.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 124294195897409580, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: 'm_StartingGroupMembers.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1040527105}
+    - target: {fileID: 913137526207029145, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: m_UseForceGrab
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1980311906577468092, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
       propertyPath: m_Layer
       value: 0
@@ -3815,6 +3849,10 @@ PrefabInstance:
     - target: {fileID: 1980311906577468092, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
       propertyPath: m_TagString
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3266088117620931456, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: m_UseForceGrab
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3551063542563211159, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3876,6 +3914,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5765391481691997486, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: m_StartingGroupMembers.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5765391481691997486, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: 'm_StartingGroupMembers.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1722067251}
     - target: {fileID: 8969208933513228687, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
       propertyPath: m_Layer
       value: 1
