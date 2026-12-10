@@ -13,7 +13,6 @@ namespace Sandbox.Runtime.Core
         public static GameManager Instance { get; private set; }
 
         [SerializeField] private bool _startHostile;
-        [SerializeField] private bool _debugLogs = true;
 
         /// <summary>Raised when the hostility state changes. The parameter is the new state.</summary>
         public event Action<bool> HostilityChanged;
@@ -24,14 +23,14 @@ namespace Sandbox.Runtime.Core
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogWarning("[GameManager] A second GameManager was found and destroyed. Keep only one in the scene.", this);
+                LoggerManager.Warning(LogCategory.Core, "A second GameManager was found and destroyed. Keep only one in the scene.", this);
                 Destroy(gameObject);
                 return;
             }
 
             Instance = this;
             IsHostile = _startHostile;
-            Log($"Ready. IsHostile = {IsHostile}");
+            LoggerManager.Info(LogCategory.Core, $"Ready. IsHostile = {IsHostile}", this);
         }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
@@ -41,24 +40,22 @@ namespace Sandbox.Runtime.Core
         {
             if (IsHostile == value)
             {
-                Log($"SetHostile({value}) ignored: the state is already {IsHostile}. If you call this from a UnityEvent, make sure the bool checkbox is TICKED to send true.");
+                LoggerManager.Info(LogCategory.Core, $"SetHostile({value}) ignored: the state is already {IsHostile}. If you call this from a UnityEvent, make sure the bool checkbox is TICKED to send true.", this);
                 return;
             }
 
             IsHostile = value;
 
             int listenerCount = HostilityChanged != null ? HostilityChanged.GetInvocationList().Length : 0;
-            Log($"Hostility changed to {IsHostile}. Number of listeners: {listenerCount}");
+            LoggerManager.Info(LogCategory.Core, $"Hostility changed to {IsHostile}. Number of listeners: {listenerCount}", this);
 
             if (listenerCount == 0)
-                Debug.LogWarning("[GameManager] Nobody is listening to HostilityChanged. Is an enemy active in the scene?", this);
+                LoggerManager.Warning(LogCategory.Core, "Nobody is listening to HostilityChanged. Is an enemy active in the scene?", this);
 
             HostilityChanged?.Invoke(IsHostile);
         }
 
         [ContextMenu("Toggle Hostility")]
         private void ToggleHostility() { SetHostile(!IsHostile); }
-
-        private void Log(string message) { if (_debugLogs) Debug.Log($"[GameManager] {message}", this); }
     }
 }

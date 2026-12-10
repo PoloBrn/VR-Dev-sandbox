@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using Sandbox.Runtime.Gun;
 using Sandbox.Runtime.Health;
 using System;
@@ -15,7 +16,6 @@ namespace Sandbox.Runtime.Player
     {
         [Header("Health")]
         [SerializeField] private float _maxHealth = 100f;
-        [SerializeField] private bool _debugLogs = true;
 
         [Header("Death")]
         [SerializeField] private PlayerDeathCamera _deathCamera;
@@ -40,7 +40,7 @@ namespace Sandbox.Runtime.Player
 
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
 
-            if (_debugLogs) Debug.Log($"[PlayerHealth] Took {amount} damage. Health: {CurrentHealth}/{_maxHealth}", this);
+            LoggerManager.Info(LogCategory.Player, $"Took {amount} damage. Health: {CurrentHealth}/{_maxHealth}", this);
 
             HealthChanged?.Invoke(CurrentHealth, _maxHealth);
 
@@ -64,13 +64,12 @@ namespace Sandbox.Runtime.Player
         /// </summary>
         private void HandleDeath()
         {
-            if (_debugLogs)
-                Debug.Log("[PlayerHealth] Player died.", this);
+            LoggerManager.Info(LogCategory.Player, "Player died.", this);
 
             Died?.Invoke();
 
             if (_deathCamera != null) _deathCamera.PlayDeathCamera();
-            else Debug.LogWarning("[PlayerHealth] No PlayerDeathCamera assigned.", this);
+            else LoggerManager.Warning(LogCategory.Player, "No PlayerDeathCamera assigned.", this);
         }
     }
 }

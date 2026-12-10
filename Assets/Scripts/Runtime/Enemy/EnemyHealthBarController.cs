@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using Sandbox.Runtime.Health;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace Sandbox.Runtime.Enemy
         {
             if (_enemyHealth == null || _healthBar == null)
             {
-                Debug.LogError("[EnemyHealthBarController] Missing references.", this);
+                LoggerManager.Error(LogCategory.UI, "Missing references.", this);
                 return;
             }
             _healthBar.Initialize(_enemyHealth);

@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -16,9 +17,6 @@ namespace Sandbox.Runtime.Enemy
         [SerializeField] private float _sampleDistance = 2f;
         [Tooltip("If the enemy does not start on the NavMesh, it is snapped to the closest point within this distance.")]
         [SerializeField] private float _startSnapDistance = 5f;
-
-        [Header("Debug")]
-        [SerializeField] private bool _debugLogs = true;
 
         private NavMeshAgent _agent;
         private readonly HashSet<string> _loggedKeys = new HashSet<string>();
@@ -131,36 +129,35 @@ namespace Sandbox.Runtime.Enemy
         {
             if (_agent.isOnNavMesh)
             {
-                Log($"The agent is on the NavMesh (agent type ID {_agent.agentTypeID}).");
+                LoggerManager.Info(LogCategory.Enemy, $"The agent is on the NavMesh (agent type ID {_agent.agentTypeID}).", this);
                 return;
             }
 
             if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, _startSnapDistance, CreateFilter()))
             {
                 _agent.Warp(hit.position);
-                Log($"The agent was not on the NavMesh. Snapped from {transform.position} to {hit.position}.");
+                LoggerManager.Info(LogCategory.Enemy, $"The agent was not on the NavMesh. Snapped from {transform.position} to {hit.position}.", this);
                 return;
             }
 
-            Debug.LogError($"[EnemyMovement] The agent is NOT on a NavMesh and none was found within {_startSnapDistance} m of {transform.position}. " +
-                           $"Agent type ID: {_agent.agentTypeID}. Check that the NavMeshSurface Agent Type matches the NavMeshAgent Agent Type, " +
-                           "that the surface is baked, and that the enemy stands on the blue area.", this);
+            LoggerManager.Error(LogCategory.Enemy, $"The agent is NOT on a NavMesh and none was found within {_startSnapDistance} m of {transform.position}. " +
+                $"Agent type ID: {_agent.agentTypeID}. Check that the NavMeshSurface Agent Type matches the NavMeshAgent Agent Type, " +
+                "that the surface is baked, and that the enemy stands on the blue area.", this);
         }
 
         private void CheckSetup()
         {
             Rigidbody body = GetComponent<Rigidbody>();
             if (body != null && !body.isKinematic)
-                Debug.LogWarning("[EnemyMovement] A non-kinematic Rigidbody is on this enemy and fights the NavMeshAgent. Tick Is Kinematic or remove it.", this);
+                LoggerManager.Warning(LogCategory.Enemy, "A non-kinematic Rigidbody is on this enemy and fights the NavMeshAgent. Tick Is Kinematic or remove it.", this);
 
             if (GetComponent<CharacterController>() != null)
-                Debug.LogWarning("[EnemyMovement] A CharacterController is on this enemy and conflicts with the NavMeshAgent. Remove it.", this);
+                LoggerManager.Warning(LogCategory.Enemy, "A CharacterController is on this enemy and conflicts with the NavMeshAgent. Remove it.", this);
         }
 
-        private void Log(string message) { if (_debugLogs) Debug.Log($"[EnemyMovement] {message}", this); }
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private void LogOnce(string key, string message) { if (_loggedKeys.Add(key)) LoggerManager.Info(LogCategory.Enemy, message, this); }
 
-        private void LogOnce(string key, string message) { if (_debugLogs && _loggedKeys.Add(key)) Debug.Log($"[EnemyMovement] {message}", this); }
-
-        private void WarnOnce(string key, string message) { if (_debugLogs && _loggedKeys.Add(key)) Debug.LogWarning($"[EnemyMovement] {message}", this); }
+        private void WarnOnce(string key, string message) { if (_loggedKeys.Add(key)) LoggerManager.Warning(LogCategory.Enemy, message, this); }
     }
 }

@@ -43,7 +43,6 @@ namespace Sandbox.Runtime.Enemy
         [SerializeField] private float _destroyDelay = 2f;
 
         [Header("Debug")]
-        [SerializeField] private bool _debugLogs = true;
         [Tooltip("Seconds between two status logs while chasing.")]
         [SerializeField] private float _debugInterval = 1f;
 
@@ -93,11 +92,11 @@ namespace Sandbox.Runtime.Enemy
             SubscribeToGameManager();
 
             if (GameManager.Instance == null)
-                Debug.LogError("[EnemyAI] No GameManager found in the scene! The enemy will never become hostile. Add an empty GameObject with the GameManager script.", this);
+                LoggerManager.Error(LogCategory.Enemy, "No GameManager found in the scene! The enemy will never become hostile. Add an empty GameObject with the GameManager script.", this);
 
             bool isHostile = GameManager.Instance != null && GameManager.Instance.IsHostile;
-            Log($"Start. Hostile = {isHostile}, target = {(_target != null ? _target.name : "NULL")}, " +
-                $"subscribed to GameManager = {_subscribedToGameManager}");
+            LoggerManager.Info(LogCategory.Enemy, $"Start. Hostile = {isHostile}, target = {(_target != null ? _target.name : "NULL")}, " +
+                $"subscribed to GameManager = {_subscribedToGameManager}", this);
 
             EnterState(isHostile ? EnemyState.Chasing : EnemyState.Passive);
         }
@@ -142,15 +141,15 @@ namespace Sandbox.Runtime.Enemy
             if (_target != null)
             {
                 _warnedNoTarget = false;
-                Log($"Target found: {_target.name}");
+                LoggerManager.Info(LogCategory.Enemy, $"Target found: {_target.name}", this);
                 return true;
             }
 
             if (!_warnedNoTarget)
             {
                 _warnedNoTarget = true;
-                Debug.LogError("[EnemyAI] No target! Assign one in the inspector, tag your XR camera 'MainCamera', " +
-                               "or tag your player 'Player'. The enemy cannot chase or shoot without a target.", this);
+                LoggerManager.Error(LogCategory.Enemy, "No target! Assign one in the inspector, tag your XR camera 'MainCamera', " +
+                    "or tag your player 'Player'. The enemy cannot chase or shoot without a target.", this);
             }
 
             return false;
@@ -162,12 +161,12 @@ namespace Sandbox.Runtime.Enemy
 
             GameManager.Instance.HostilityChanged += OnHostilityChanged;
             _subscribedToGameManager = true;
-            Log("Subscribed to GameManager.HostilityChanged.");
+            LoggerManager.Info(LogCategory.Enemy, "Subscribed to GameManager.HostilityChanged.", this);
         }
 
         private void OnHostilityChanged(bool isHostile)
         {
-            Log($"Received HostilityChanged({isHostile}). Current state: {_state}");
+            LoggerManager.Info(LogCategory.Enemy, $"Received HostilityChanged({isHostile}). Current state: {_state}", this);
 
             if (_state == EnemyState.Dead) return;
 
@@ -178,7 +177,7 @@ namespace Sandbox.Runtime.Enemy
 
         private void EnterState(EnemyState newState)
         {
-            Log($"State: {_state} -> {newState}");
+            LoggerManager.Info(LogCategory.Enemy, $"State: {_state} -> {newState}", this);
             _state = newState;
 
             switch (newState)
@@ -259,7 +258,7 @@ namespace Sandbox.Runtime.Enemy
                 // Retry later if no valid destination was found.
                 _waitTimer = 1f;
 
-                Log("Could not find a valid random patrol destination.");
+                LoggerManager.Info(LogCategory.Enemy, "Could not find a valid random patrol destination.", this);
             }
         }
 
@@ -300,8 +299,8 @@ namespace Sandbox.Runtime.Enemy
 
             if (distance <= _attackRange)
             {
-                Log($"Target in range: {distance:F1} m <= attack range {_attackRange} m. " +
-                    "The enemy stops moving ON PURPOSE and starts shooting.");
+                LoggerManager.Info(LogCategory.Enemy, $"Target in range: {distance:F1} m <= attack range {_attackRange} m. " +
+                    "The enemy stops moving ON PURPOSE and starts shooting.", this);
                 EnterState(EnemyState.Attacking);
                 return;
             }
@@ -319,7 +318,7 @@ namespace Sandbox.Runtime.Enemy
             if (_debugTimer <= 0f)
             {
                 _debugTimer = _debugInterval;
-                Log($"Chasing. Distance: {distance:F1} m (attack range {_attackRange} m). Agent: {_movement.GetDebugInfo()}");
+                LoggerManager.Info(LogCategory.Enemy, $"Chasing. Distance: {distance:F1} m (attack range {_attackRange} m). Agent: {_movement.GetDebugInfo()}", this);
             }
         }
 
@@ -332,7 +331,7 @@ namespace Sandbox.Runtime.Enemy
             float distance = GetFlatDistanceToTarget();
             if (distance > _attackRange + _attackRangeBuffer)
             {
-                Log($"Target too far: {distance:F1} m. Back to chasing.");
+                LoggerManager.Info(LogCategory.Enemy, $"Target too far: {distance:F1} m. Back to chasing.", this);
                 EnterState(EnemyState.Chasing);
             }
         }
@@ -348,7 +347,7 @@ namespace Sandbox.Runtime.Enemy
         [ContextMenu("Log Debug Info")]
         private void LogDebugInfo()
         {
-            Debug.Log($"[EnemyAI] STATE: {_state}\n" +
+            LoggerManager.Info(LogCategory.Enemy, $"STATE: {_state}\n" +
                       $"Target: {(_target != null ? _target.name : "NULL")}\n" +
                       $"GameManager: {(GameManager.Instance != null ? "found, IsHostile = " + GameManager.Instance.IsHostile : "NOT FOUND")}\n" +
                       $"Subscribed: {_subscribedToGameManager}\n" +
@@ -369,7 +368,5 @@ namespace Sandbox.Runtime.Enemy
             Gizmos.DrawWireSphere(transform.position, _patrolRadius);
 
         }
-
-        private void Log(string message) { if (_debugLogs) Debug.Log($"[EnemyAI] {message}", this); }
     }
 }

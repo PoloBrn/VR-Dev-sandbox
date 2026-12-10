@@ -784,7 +784,7 @@ Transform:
   m_GameObject: {fileID: 469085218}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.1940633, z: -0, w: 0.98098904}
-  m_LocalPosition: {x: -0.94, y: 1.25, z: 5.67}
+  m_LocalPosition: {x: -1.39, y: 1.25, z: 5.43}
   m_LocalScale: {x: 0.27985618, y: 2.3452, z: 3.8720949}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1735,6 +1735,7 @@ GameObject:
   m_Component:
   - component: {fileID: 807389668}
   - component: {fileID: 807389669}
+  - component: {fileID: 807389670}
   m_Layer: 0
   m_Name: '[GAME_MANAGER]'
   m_TagString: Untagged
@@ -1774,7 +1775,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   _startHostile: 0
-  _debugLogs: 1
+--- !u!114 &807389670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 807389667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d40cf64439dd7e64b89c158d5c8c7282, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sandbox.Runtime.Core.LoggerSettings
+  _categories:
+  - _category: 0
+    _enabled: 0
+  - _category: 1
+    _enabled: 0
+  - _category: 2
+    _enabled: 0
+  - _category: 3
+    _enabled: 0
+  - _category: 4
+    _enabled: 0
 --- !u!4 &813892503 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5834739968762071725, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
@@ -2772,7 +2795,7 @@ Transform:
   m_GameObject: {fileID: 1602706780}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.53537345, z: -0, w: 0.8446154}
-  m_LocalPosition: {x: 0.99, y: 1.25, z: -6.9}
+  m_LocalPosition: {x: 3.46, y: 1.25, z: -6.65}
   m_LocalScale: {x: 0.27985618, y: 2.3452, z: 3.8720949}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3047,7 +3070,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   _maxHealth: 100
-  _debugLogs: 1
   _deathCamera: {fileID: 1658948753}
 --- !u!114 &1658948753
 MonoBehaviour:
@@ -3619,7 +3641,7 @@ Transform:
   m_GameObject: {fileID: 1994109913}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.58, y: 1.25, z: -0.5685}
+  m_LocalPosition: {x: -2.27, y: 1.25, z: 1.77}
   m_LocalScale: {x: 0.27985618, y: 2.3452, z: 3.8720949}
   m_ConstrainProportionsScale: 0
   m_Children: []

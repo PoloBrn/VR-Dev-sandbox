@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -46,7 +47,7 @@ namespace Sandbox.Runtime.Health
 
             if (_health == null)
             {
-                Debug.LogError("[HealthBar] The assigned object does not implement IHealth.", this);
+                LoggerManager.Error(LogCategory.UI, "The assigned object does not implement IHealth.", this);
                 return;
             }
 

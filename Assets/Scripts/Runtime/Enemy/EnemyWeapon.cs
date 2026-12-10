@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using Sandbox.Runtime.Gun;
 using UnityEngine;
 
@@ -32,9 +33,6 @@ namespace Sandbox.Runtime.Enemy
         [Tooltip("Include the Player layer and exclude the Enemy layer.")]
         [SerializeField] private LayerMask _hitMask = ~0;
 
-        [Header("Debug")]
-        [SerializeField] private bool _debugLogs = true;
-
         private Transform _target;
         private bool _isFiring;
         private float _nextFireTime;
@@ -45,9 +43,9 @@ namespace Sandbox.Runtime.Enemy
 
         private void Start()
         {
-            if (_gun == null) Debug.LogWarning("[EnemyWeapon] No Gun GameObject assigned.", this);
-            if (_muzzle == null) Debug.LogWarning("[EnemyWeapon] No Muzzle assigned. The enemy cannot shoot.", this);
-            if (_bulletPrefab == null) Debug.LogWarning("[EnemyWeapon] No Bullet Prefab assigned. The enemy cannot shoot.", this);
+            if (_gun == null) LoggerManager.Warning(LogCategory.Weapon, "No Gun GameObject assigned.", this);
+            if (_muzzle == null) LoggerManager.Warning(LogCategory.Weapon, "No Muzzle assigned. The enemy cannot shoot.", this);
+            if (_bulletPrefab == null) LoggerManager.Warning(LogCategory.Weapon, "No Bullet Prefab assigned. The enemy cannot shoot.", this);
         }
 
         private void Update()
@@ -65,14 +63,14 @@ namespace Sandbox.Runtime.Enemy
             _isFiring = true;
             _nextFireTime = Time.time + _firstShotDelay;
 
-            if (_debugLogs) Debug.Log($"[EnemyWeapon] Start firing at {(target != null ? target.name : "NULL")}. Gun activated.", this);
+            LoggerManager.Info(LogCategory.Weapon, $"Start firing at {(target != null ? target.name : "NULL")}. Gun activated.", this);
 
             SetGunActive(true);
         }
 
         public void StopFiring()
         {
-            if (_isFiring && _debugLogs) Debug.Log("[EnemyWeapon] Stop firing. Gun deactivated.", this);
+            if (_isFiring) LoggerManager.Info(LogCategory.Weapon, "Stop firing. Gun deactivated.", this);
 
             _isFiring = false;
             SetGunActive(false);
@@ -97,7 +95,7 @@ namespace Sandbox.Runtime.Enemy
             Projectile bullet = Instantiate(_bulletPrefab, _muzzle.position, rotation);
             bullet.Initialize(_damage, _bulletSpeed, _range, _hitMask);
 
-            if (_debugLogs) Debug.Log($"[EnemyWeapon] Shot fired towards {aimPoint}.", this);
+            LoggerManager.Info(LogCategory.Weapon, $"Shot fired towards {aimPoint}.", this);
 
             if (_audioSource != null && _shotClip != null) _audioSource.PlayOneShot(_shotClip);
         }

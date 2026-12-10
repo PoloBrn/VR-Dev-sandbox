@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using UnityEngine;
 
 namespace Sandbox.Runtime.Enemy
@@ -14,9 +15,6 @@ namespace Sandbox.Runtime.Enemy
         [SerializeField] private string _isShootingParameter = "IsShooting";
         [Tooltip("Optional trigger played on death. Leave empty if you have no death animation.")]
         [SerializeField] private string _dieTriggerParameter = "Die";
-
-        [Header("Debug")]
-        [SerializeField] private bool _debugLogs = true;
 
         private int _isMovingHash;
         private int _isShootingHash;
@@ -43,11 +41,11 @@ namespace Sandbox.Runtime.Enemy
         {
             if (IsShooting && value)
             {
-                Log("SetMoving(true) ignored because the enemy is shooting.");
+                LoggerManager.Info(LogCategory.Enemy, "SetMoving(true) ignored because the enemy is shooting.", this);
                 value = false;
             }
 
-            if (IsMoving != value) Log($"IsMoving = {value}");
+            if (IsMoving != value) LoggerManager.Info(LogCategory.Enemy, $"IsMoving = {value}", this);
 
             IsMoving = value;
             if (_animator != null) _animator.SetBool(_isMovingHash, value);
@@ -55,7 +53,7 @@ namespace Sandbox.Runtime.Enemy
 
         public void SetShooting(bool value)
         {
-            if (IsShooting != value) Log($"IsShooting = {value}");
+            if (IsShooting != value) LoggerManager.Info(LogCategory.Enemy, $"IsShooting = {value}", this);
 
             IsShooting = value;
             if (_animator != null) _animator.SetBool(_isShootingHash, value);
@@ -70,7 +68,7 @@ namespace Sandbox.Runtime.Enemy
 
             if (_animator != null && !string.IsNullOrEmpty(_dieTriggerParameter))
             {
-                Log("Death trigger sent.");
+                LoggerManager.Info(LogCategory.Enemy, "Death trigger sent.", this);
                 _animator.SetBool(_dieHash, value);
             }
         }
@@ -79,20 +77,20 @@ namespace Sandbox.Runtime.Enemy
         {
             if (_animator == null)
             {
-                Debug.LogWarning("[EnemyAnimationDriver] No Animator found. Animations will not play.", this);
+                LoggerManager.Warning(LogCategory.Enemy, "No Animator found. Animations will not play.", this);
                 return;
             }
 
             if (_animator.runtimeAnimatorController == null)
             {
-                Debug.LogWarning("[EnemyAnimationDriver] The Animator has no Controller assigned.", this);
+                LoggerManager.Warning(LogCategory.Enemy, "The Animator has no Controller assigned.", this);
                 return;
             }
 
             WarnIfMissing(_isMovingParameter, AnimatorControllerParameterType.Bool);
             WarnIfMissing(_isShootingParameter, AnimatorControllerParameterType.Bool);
 
-            if (!string.IsNullOrEmpty(_dieTriggerParameter)) WarnIfMissing(_dieTriggerParameter, AnimatorControllerParameterType.Trigger);
+            if (string.IsNullOrEmpty(_dieTriggerParameter)) WarnIfMissing(_dieTriggerParameter, AnimatorControllerParameterType.Trigger);
         }
 
         private void WarnIfMissing(string parameterName, AnimatorControllerParameterType type)
@@ -100,9 +98,7 @@ namespace Sandbox.Runtime.Enemy
             foreach (AnimatorControllerParameter parameter in _animator.parameters)
                 if (parameter.name == parameterName && parameter.type == type) return;
 
-            Debug.LogWarning($"[EnemyAnimationDriver] The Animator has no {type} parameter named '{parameterName}'.", this);
+            LoggerManager.Warning(LogCategory.Enemy, $"The Animator has no {type} parameter named '{parameterName}'.", this);
         }
-
-        private void Log(string message) { if (_debugLogs) Debug.Log($"[EnemyAnimationDriver] {message}", this); }
     }
 }

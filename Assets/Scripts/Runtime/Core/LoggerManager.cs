@@ -14,10 +14,10 @@ namespace Sandbox.Runtime.Core
     }
 
     /// <summary>
-    /// Thin central logger.
+    /// Thin central logger (pure logic, no scene dependency).
     /// - Info logs are removed from release builds (arguments are not even evaluated).
     /// - Warnings and errors are ALWAYS kept, they signal real problems.
-    /// - Each category can be switched on or off at runtime.
+    /// - Each category can be switched on or off at runtime (see LoggerSettings for an inspector UI).
     /// - Pass "this" as the context: the console message pings the object and shows its class name.
     /// </summary>
     public static class LoggerManager
@@ -33,7 +33,6 @@ namespace Sandbox.Runtime.Core
         public static void Info(LogCategory category, string message, Object context = null)
         {
             if (!CategoryEnabled[(int)category]) return;
-
             Debug.Log(Format(category, message, context), context);
         }
 
@@ -56,5 +55,11 @@ namespace Sandbox.Runtime.Core
             return defaults;
         }
 
+        /// <summary>
+        /// Static fields survive between Play sessions when "Reload Domain" is disabled
+        /// (Enter Play Mode Options). This puts every category back to enabled on each Play.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { for (int i = 0; i < CategoryEnabled.Length; i++) CategoryEnabled[i] = true; }
     }
 }

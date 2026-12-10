@@ -1,3 +1,4 @@
+using Sandbox.Runtime.Core;
 using Sandbox.Runtime.Gun;
 using Sandbox.Runtime.Health;
 using System;
@@ -12,7 +13,6 @@ namespace Sandbox.Runtime.Enemy
     public class EnemyHealth : MonoBehaviour, IDamageable, IHealth
     {
         [SerializeField] private float _maxHealth = 100f;
-        [SerializeField] private bool _debugLogs = true;
 
         /// <summary>Parameters: current health, max health.</summary>
         public event Action<float, float> HealthChanged;
@@ -30,13 +30,13 @@ namespace Sandbox.Runtime.Enemy
             if (IsDead || amount <= 0f) return;
 
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
-            if (_debugLogs) Debug.Log($"[EnemyHealth] Took {amount} damage. Health: {CurrentHealth}/{_maxHealth}", this);
+            LoggerManager.Info(LogCategory.Enemy, $"Took {amount} damage. Health: {CurrentHealth}/{_maxHealth}", this);
 
             HealthChanged?.Invoke(CurrentHealth, _maxHealth);
 
             if (IsDead)
             {
-                if (_debugLogs) Debug.Log("[EnemyHealth] Died.", this);
+                LoggerManager.Info(LogCategory.Enemy, "Died.", this);
                 Died?.Invoke();
             }
         }
