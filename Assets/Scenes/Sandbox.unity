@@ -920,10 +920,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: '[ENEMY] (1)'
       objectReference: {fileID: 0}
+    - target: {fileID: 662616602733218147, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3556418254898340885, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: _target
       value: 
-      objectReference: {fileID: 1020650745}
+      objectReference: {fileID: 1918949406}
     - target: {fileID: 8716126620107185672, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: m_Camera
       value: 
@@ -1156,10 +1160,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: '[ENEMY] (2)'
       objectReference: {fileID: 0}
+    - target: {fileID: 662616602733218147, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3556418254898340885, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: _target
       value: 
-      objectReference: {fileID: 1020650745}
+      objectReference: {fileID: 1918949406}
     - target: {fileID: 8716126620107185672, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: m_Camera
       value: 
@@ -1791,7 +1799,7 @@ MonoBehaviour:
   - _category: 0
     _enabled: 0
   - _category: 1
-    _enabled: 0
+    _enabled: 1
   - _category: 2
     _enabled: 0
   - _category: 3
@@ -2171,10 +2179,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: '[ENEMY] (3)'
       objectReference: {fileID: 0}
+    - target: {fileID: 662616602733218147, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3556418254898340885, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: _target
       value: 
-      objectReference: {fileID: 1020650745}
+      objectReference: {fileID: 1918949406}
     - target: {fileID: 8716126620107185672, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: m_Camera
       value: 
@@ -3436,6 +3448,11 @@ CapsuleCollider:
   m_Height: 1.7855264
   m_Direction: 1
   m_Center: {x: 0, y: 0.88744825, z: 0.057117164}
+--- !u!4 &1918949406 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1980311906577468095, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+  m_PrefabInstance: {fileID: 3758373517489072460}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1949574561 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 913137525155984286, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
@@ -3785,7 +3802,7 @@ PrefabInstance:
     - target: {fileID: 3556418254898340885, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: _target
       value: 
-      objectReference: {fileID: 1020650745}
+      objectReference: {fileID: 1918949406}
     - target: {fileID: 8716126620107185672, guid: 1eb80e2d4ede45548823da6f773c6b62, type: 3}
       propertyPath: m_Camera
       value: 
@@ -3803,6 +3820,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1980311906577468092, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1980311906577468092, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 3551063542563211159, guid: 6763141ea26fe25488e5857f574c4bad, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

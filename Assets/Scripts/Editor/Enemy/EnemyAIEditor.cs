@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Sandbox.Editor.Enemy
 {
     /// <summary>
-    /// Play-mode debug panel for the enemy brain: state, distance to the target,
-    /// animation flags, NavMeshAgent info and a few shortcuts.
+    /// Play-mode debug panel for the enemy brain.
+    /// Displays state, target, detection, animations and NavMesh information.
     /// </summary>
     [CustomEditor(typeof(EnemyAI))]
     public class EnemyAIEditor : UnityEditor.Editor
@@ -25,11 +25,17 @@ namespace Sandbox.Editor.Enemy
             EnemyAnimationDriver animationDriver = ai.GetComponent<EnemyAnimationDriver>();
             EnemyMovement movement = ai.GetComponent<EnemyMovement>();
             EnemyHealth health = ai.GetComponent<EnemyHealth>();
+            EnemyDetection detection = ai.GetComponent<EnemyDetection>();
+            EnemyCombat combat = ai.GetComponent<EnemyCombat>();
 
             DebugPanelGUI.Value("State", ai.State.ToString());
             DrawTargetInfo(ai);
             DebugPanelGUI.Flag("Is Moving", animationDriver.IsMoving);
+            DebugPanelGUI.Flag("Actual Agent Movement", movement.IsMoving);
             DebugPanelGUI.Flag("Is Shooting", animationDriver.IsShooting);
+            DebugPanelGUI.Flag("Can See Player", detection.HasLineOfSight);
+            DebugPanelGUI.Flag("Combat Active", combat.IsChasing || combat.IsShooting);
+            EditorGUILayout.Space();
             EditorGUILayout.LabelField("Agent", movement.GetDebugInfo(), EditorStyles.wordWrappedMiniLabel);
 
             EditorGUILayout.Space();
@@ -45,11 +51,7 @@ namespace Sandbox.Editor.Enemy
 
         private void DrawTargetInfo(EnemyAI ai)
         {
-            // Refresh the serialized copy: the target is resolved at runtime by the AI.
-            serializedObject.Update();
-
-            Transform target = serializedObject.FindProperty("_target").objectReferenceValue as Transform;
-            float attackRange = serializedObject.FindProperty("_attackRange").floatValue;
+            Transform target = ai.Target;
 
             if (target == null)
             {
@@ -61,7 +63,7 @@ namespace Sandbox.Editor.Enemy
             offset.y = 0f;
 
             DebugPanelGUI.Value("Target", target.name);
-            DebugPanelGUI.Value("Distance", $"{offset.magnitude:F1} m (attack range {attackRange:F1} m)");
+            DebugPanelGUI.Value("Distance", $"{offset.magnitude:F1} m");
         }
     }
 }

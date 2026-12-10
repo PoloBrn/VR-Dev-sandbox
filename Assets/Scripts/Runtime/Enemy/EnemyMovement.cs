@@ -11,6 +11,7 @@ namespace Sandbox.Runtime.Enemy
     [RequireComponent(typeof(NavMeshAgent))]
     public class EnemyMovement : MonoBehaviour
     {
+        [Header("Movement")]
         [SerializeField] private float _moveSpeed = 3.5f;
         [SerializeField] private float _turnSpeed = 8f;
         [Tooltip("Max distance used to find the closest NavMesh point to a destination (useful when the target is a VR head).")]
@@ -31,6 +32,16 @@ namespace Sandbox.Runtime.Enemy
             }
         }
 
+        public bool IsMoving
+        {
+            get
+            {
+                return IsAgentUsable() &&
+                       !_agent.isStopped &&
+                       _agent.velocity.sqrMagnitude > 0.01f;
+            }
+        }
+
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
@@ -43,6 +54,10 @@ namespace Sandbox.Runtime.Enemy
             EnsureOnNavMesh();
         }
 
+        #region Movement
+        /// <summary>
+        /// Moves the enemy towards a destination using the NavMesh.
+        /// </summary>
         public void MoveTo(Vector3 destination)
         {
             if (!IsAgentUsable())
@@ -71,6 +86,9 @@ namespace Sandbox.Runtime.Enemy
             LogOnce("move-ok", $"Moving towards {hit.position}.");
         }
 
+        /// <summary>
+        /// Stops the enemy and clears its current path.
+        /// </summary>
         public void Stop()
         {
             if (!IsAgentUsable()) return;
@@ -79,6 +97,9 @@ namespace Sandbox.Runtime.Enemy
             _agent.ResetPath();
         }
 
+        /// <summary>
+        /// Smoothly rotates the enemy towards a world position.
+        /// </summary>
         public void FaceTowards(Vector3 worldPoint, float deltaTime)
         {
             Vector3 direction = worldPoint - transform.position;
@@ -94,6 +115,9 @@ namespace Sandbox.Runtime.Enemy
             );
         }
 
+        /// <summary>
+        /// Disables the NavMeshAgent.
+        /// </summary>
         public void Disable()
         {
             if (!_agent.enabled) return;
@@ -101,7 +125,9 @@ namespace Sandbox.Runtime.Enemy
             if (_agent.isOnNavMesh) _agent.isStopped = true;
             _agent.enabled = false;
         }
+        #endregion
 
+        #region Debug
         public string GetDebugInfo()
         {
             if (_agent == null) return "no agent";
@@ -113,8 +139,25 @@ namespace Sandbox.Runtime.Enemy
                    $"velocity={_agent.velocity.magnitude:F2}, remaining={_agent.remainingDistance:F2}, speed={_agent.speed}";
         }
 
+        private void CheckSetup()
+        {
+            Rigidbody body = GetComponent<Rigidbody>();
+            if (body != null && !body.isKinematic) LoggerManager.Warning(LogCategory.Enemy, "A non-kinematic Rigidbody is on this enemy and fights the NavMeshAgent. Tick Is Kinematic or remove it.", this);
+            if (GetComponent<CharacterController>() != null) LoggerManager.Warning(LogCategory.Enemy, "A CharacterController is on this enemy and conflicts with the NavMeshAgent. Remove it.", this);
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private void LogOnce(string key, string message) { if (_loggedKeys.Add(key)) LoggerManager.Info(LogCategory.Enemy, message, this); }
+
+        private void WarnOnce(string key, string message) { if (_loggedKeys.Add(key)) LoggerManager.Warning(LogCategory.Enemy, message, this); }
+        #endregion
+
+        #region NavMesh Management
         private bool IsAgentUsable() { return _agent != null && _agent.enabled && _agent.isOnNavMesh; }
 
+        /// <summary>
+        /// Uses the agent type of this enemy, so it works with custom agent types too.
+        /// </summary>
         private NavMeshQueryFilter CreateFilter()
         {
             // Uses the agent type of this enemy, so it works with custom agent types too.
@@ -125,6 +168,9 @@ namespace Sandbox.Runtime.Enemy
             };
         }
 
+        /// <summary>
+        /// Ensures that the enemy starts on a valid NavMesh position.
+        /// </summary>
         private void EnsureOnNavMesh()
         {
             if (_agent.isOnNavMesh)
@@ -144,20 +190,6 @@ namespace Sandbox.Runtime.Enemy
                 $"Agent type ID: {_agent.agentTypeID}. Check that the NavMeshSurface Agent Type matches the NavMeshAgent Agent Type, " +
                 "that the surface is baked, and that the enemy stands on the blue area.", this);
         }
-
-        private void CheckSetup()
-        {
-            Rigidbody body = GetComponent<Rigidbody>();
-            if (body != null && !body.isKinematic)
-                LoggerManager.Warning(LogCategory.Enemy, "A non-kinematic Rigidbody is on this enemy and fights the NavMeshAgent. Tick Is Kinematic or remove it.", this);
-
-            if (GetComponent<CharacterController>() != null)
-                LoggerManager.Warning(LogCategory.Enemy, "A CharacterController is on this enemy and conflicts with the NavMeshAgent. Remove it.", this);
-        }
-
-        [System.Diagnostics.Conditional("UNITY_EDITOR")]
-        private void LogOnce(string key, string message) { if (_loggedKeys.Add(key)) LoggerManager.Info(LogCategory.Enemy, message, this); }
-
-        private void WarnOnce(string key, string message) { if (_loggedKeys.Add(key)) LoggerManager.Warning(LogCategory.Enemy, message, this); }
+        #endregion
     }
 }

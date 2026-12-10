@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.AI;
 using Sandbox.Runtime.Core;
 
 namespace Sandbox.Runtime.Enemy
@@ -8,59 +7,57 @@ namespace Sandbox.Runtime.Enemy
     {
         Passive,
         Chasing,
-        Attacking,
+        Shooting,
         Dead
     }
 
     /// <summary>
-    /// The enemy "brain". It listens to the GameManager and health events,
-    /// then tells the other components what to do. It contains the decisions only.
+    /// The main enemy coordinator.
+    /// It listens to global events and activates the appropriate behaviours.
     /// </summary>
     [RequireComponent(typeof(EnemyMovement))]
     [RequireComponent(typeof(EnemyHealth))]
     [RequireComponent(typeof(EnemyWeapon))]
     [RequireComponent(typeof(EnemyAnimationDriver))]
+    [RequireComponent(typeof(EnemyDetection))]
+    [RequireComponent(typeof(EnemyCombat))]
+    [RequireComponent(typeof(EnemyPassive))]
     public class EnemyAI : MonoBehaviour
     {
         [Header("Target")]
-        [Tooltip("Defaults to the main camera (the VR head), then to the object tagged Player, if empty.")]
+        [Tooltip("Defaults to the object tagged Player, then to the main camera.")]
         [SerializeField] private Transform _target;
-
-        [Header("Passive - Random Patrol")]
-        [SerializeField] private float _patrolRadius = 8f;
-        [SerializeField] private float _minPatrolWaitTime = 1f;
-        [SerializeField] private float _maxPatrolWaitTime = 4f;
-        [SerializeField] private float _navMeshSampleDistance = 2f;
-        [SerializeField] private int _destinationAttempts = 10;
-
-        [Header("Hostile")]
-        [SerializeField] private float _attackRange = 12f;
-        [Tooltip("Extra distance the player must reach before the enemy starts chasing again (avoids flickering).")]
-        [SerializeField] private float _attackRangeBuffer = 2f;
-        [SerializeField] private float _repathInterval = 0.2f;
 
         [Header("Death")]
         [SerializeField] private float _destroyDelay = 2f;
-
-        [Header("Debug")]
-        [Tooltip("Seconds between two status logs while chasing.")]
-        [SerializeField] private float _debugInterval = 1f;
 
         private EnemyMovement _movement;
         private EnemyHealth _health;
         private EnemyWeapon _weapon;
         private EnemyAnimationDriver _animation;
-
-        private EnemyState _state = EnemyState.Passive;
+        private EnemyCombat _combat;
+        private EnemyPassive _passive;
         private bool _subscribedToGameManager;
         private bool _warnedNoTarget;
-        private int _patrolIndex;
-        private float _waitTimer;
-        private float _repathTimer;
+        private bool _isHostile;
         private float _targetSearchTimer;
-        private float _debugTimer;
+        private EnemyState _state = EnemyState.Passive;
 
-        public EnemyState State => _state;
+        public Transform Target => _target;
+        public EnemyCombat Combat => _combat;
+        public EnemyState State
+        {
+            get
+            {
+                if (_state == EnemyState.Dead)
+                    return EnemyState.Dead;
+
+                if (_isHostile && _combat != null)
+                    return _combat.IsShooting ? EnemyState.Shooting : EnemyState.Chasing;
+
+                return EnemyState.Passive;
+            }
+        }
 
         private void Awake()
         {
@@ -68,6 +65,8 @@ namespace Sandbox.Runtime.Enemy
             _health = GetComponent<EnemyHealth>();
             _weapon = GetComponent<EnemyWeapon>();
             _animation = GetComponent<EnemyAnimationDriver>();
+            _combat = GetComponent<EnemyCombat>();
+            _passive = GetComponent<EnemyPassive>();
         }
 
         private void OnEnable()
@@ -94,49 +93,40 @@ namespace Sandbox.Runtime.Enemy
             if (GameManager.Instance == null)
                 LoggerManager.Error(LogCategory.Enemy, "No GameManager found in the scene! The enemy will never become hostile. Add an empty GameObject with the GameManager script.", this);
 
-            bool isHostile = GameManager.Instance != null && GameManager.Instance.IsHostile;
-            LoggerManager.Info(LogCategory.Enemy, $"Start. Hostile = {isHostile}, target = {(_target != null ? _target.name : "NULL")}, " +
-                $"subscribed to GameManager = {_subscribedToGameManager}", this);
+            _isHostile = GameManager.Instance != null && GameManager.Instance.IsHostile;
 
-            EnterState(isHostile ? EnemyState.Chasing : EnemyState.Passive);
+            LoggerManager.Info(LogCategory.Enemy,
+                $"Start. Hostile = {_isHostile}, " +
+                $"Target = {(_target != null ? _target.name : "NULL")}, " +
+                $"Subscribed = {_subscribedToGameManager}", this);
+
+            ApplyBehaviour();
         }
 
         private void Update()
         {
-            if (_target == null)
-            {
-                _targetSearchTimer -= Time.deltaTime;
-                if (_targetSearchTimer <= 0f)
-                {
-                    _targetSearchTimer = 1f;
-                    TryResolveTarget();
-                }
-            }
+            if (_state == EnemyState.Dead || _target != null) return;
 
-            switch (_state)
+            _targetSearchTimer -= Time.deltaTime;
+
+            if (_targetSearchTimer <= 0f)
             {
-                case EnemyState.Passive:
-                    UpdatePassive();
-                    break;
-                case EnemyState.Chasing:
-                    UpdateChasing();
-                    break;
-                case EnemyState.Attacking:
-                    UpdateAttacking();
-                    break;
+                _targetSearchTimer = 1f;
+
+                if (TryResolveTarget())
+                    ApplyBehaviour();
             }
         }
 
+        #region Target Management
         private bool TryResolveTarget()
         {
             if (_target != null) return true;
 
-            if (Camera.main != null) _target = Camera.main.transform;
-            else
-            {
-                GameObject player = GameObject.FindWithTag("Player");
-                if (player != null) _target = player.transform;
-            }
+            GameObject player = GameObject.FindWithTag("Player");
+
+            if (player != null)  _target = player.transform;
+            else if (Camera.main != null) _target = Camera.main.transform;
 
             if (_target != null)
             {
@@ -154,7 +144,9 @@ namespace Sandbox.Runtime.Enemy
 
             return false;
         }
+        #endregion
 
+        #region GameManager Events
         private void SubscribeToGameManager()
         {
             if (_subscribedToGameManager || GameManager.Instance == null) return;
@@ -170,203 +162,84 @@ namespace Sandbox.Runtime.Enemy
 
             if (_state == EnemyState.Dead) return;
 
-            EnterState(isHostile ? EnemyState.Chasing : EnemyState.Passive);
+            _isHostile = isHostile;
+
+            ApplyBehaviour();
         }
+        #endregion
 
-        private void OnDied() { EnterState(EnemyState.Dead); }
-
-        private void EnterState(EnemyState newState)
-        {
-            LoggerManager.Info(LogCategory.Enemy, $"State: {_state} -> {newState}", this);
-            _state = newState;
-
-            switch (newState)
-            {
-                case EnemyState.Passive:
-                    _weapon.StopFiring();
-                    _animation.SetShooting(false);
-                    _movement.Stop();
-                    _animation.SetMoving(false);
-                    _waitTimer = 0f;
-                    break;
-
-                case EnemyState.Chasing:
-                    _weapon.StopFiring();
-                    _animation.SetShooting(false);
-                    _repathTimer = 0f;
-                    _debugTimer = 0f;
-                    break;
-
-                case EnemyState.Attacking:
-                    _movement.Stop();
-                    _animation.SetShooting(true); // also forces IsMoving to false
-                    _weapon.StartFiring(_target);
-                    break;
-
-                case EnemyState.Dead:
-                    _weapon.StopFiring();
-                    _movement.Disable();
-                    _animation.PlayDeath(true);
-
-                    foreach (Collider col in GetComponentsInChildren<Collider>())
-                        col.enabled = false;
-
-                    Destroy(gameObject, _destroyDelay);
-                    break;
-            }
-        }
-
-
+        #region Behaviour Management
         /// <summary>
-        /// Handles random wandering while the enemy is passive.
+        /// Activates the appropriate behaviour according to the global hostility state.
         /// </summary>
-        private void UpdatePassive()
+        private void ApplyBehaviour()
         {
-            // Check whether the enemy has reached its current destination.
-            if (_animation.IsMoving)
+            if (_state == EnemyState.Dead) return;
+
+            if (_isHostile)
             {
-                if (_movement.HasReachedDestination)
-                {
-                    _movement.Stop();
-                    _animation.SetMoving(false);
+                _passive.SetPassiveActive(false, _target);
+                _combat.SetCombatActive(true, _target);
 
-                    // Choose a random waiting time before the next destination.
-                    _waitTimer = Random.Range(
-                        _minPatrolWaitTime,
-                        _maxPatrolWaitTime
-                    );
-                }
+                _state = EnemyState.Chasing;
 
-                return;
-            }
-
-            // Wait before selecting another destination.
-            if (_waitTimer > 0f)
-            {
-                _waitTimer -= Time.deltaTime;
-                return;
-            }
-
-            // Try to find a valid random destination.
-            if (TryGetRandomPatrolPosition(out Vector3 destination))
-            {
-                _movement.MoveTo(destination);
-                _animation.SetMoving(true);
+                LoggerManager.Info(LogCategory.Enemy, "Hostile behaviour enabled.", this);
             }
             else
             {
-                // Retry later if no valid destination was found.
-                _waitTimer = 1f;
+                _combat.SetCombatActive(false, _target);
+                _passive.SetPassiveActive(true, _target);
 
-                LoggerManager.Info(LogCategory.Enemy, "Could not find a valid random patrol destination.", this);
+                _state = EnemyState.Passive;
+
+                LoggerManager.Info(LogCategory.Enemy, "Passive behaviour enabled.", this);
             }
         }
+        #endregion
 
+        #region Death
+        private void OnDied()
+        {
+            if (_state == EnemyState.Dead) return;
 
+            _state = EnemyState.Dead;
+
+            LoggerManager.Info(LogCategory.Enemy, "Enemy died.", this);
+
+            _passive.SetPassiveActive(false, _target);
+            _combat.StopCombat();
+
+            _weapon.StopFiring();
+            _movement.Disable();
+
+            _animation.SetMoving(false);
+            _animation.SetShooting(false);
+            _animation.PlayDeath(true);
+
+            foreach (Collider col in GetComponentsInChildren<Collider>()) col.enabled = false;
+
+            Destroy(gameObject, _destroyDelay);
+        }
+        #endregion
+
+        #region Debug
         /// <summary>
-        /// Finds a random reachable position on the NavMesh.
+        /// Right-click the component title in Play mode to print the full state.
         /// </summary>
-        private bool TryGetRandomPatrolPosition(out Vector3 destination)
-        {
-            destination = transform.position;
-
-            for (int i = 0; i < _destinationAttempts; i++)
-            {
-                // Generate a random position around the enemy.
-                Vector2 randomCircle = Random.insideUnitCircle * _patrolRadius;
-                Vector3 randomPosition = transform.position + new Vector3(randomCircle.x, 0f, randomCircle.y);
-
-                // Find the closest valid NavMesh position.
-                if (NavMesh.SamplePosition(randomPosition, out NavMeshHit hit, _navMeshSampleDistance, NavMesh.AllAreas))
-                {
-                    // Avoid selecting a destination too close to the enemy.
-                    if (Vector3.Distance(transform.position, hit.position) < 1f)
-                        continue;
-
-                    destination = hit.position;
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private void UpdateChasing()
-        {
-            if (_target == null) return;
-
-            float distance = GetFlatDistanceToTarget();
-
-            if (distance <= _attackRange)
-            {
-                LoggerManager.Info(LogCategory.Enemy, $"Target in range: {distance:F1} m <= attack range {_attackRange} m. " +
-                    "The enemy stops moving ON PURPOSE and starts shooting.", this);
-                EnterState(EnemyState.Attacking);
-                return;
-            }
-
-            _repathTimer -= Time.deltaTime;
-            if (_repathTimer <= 0f)
-            {
-                _repathTimer = _repathInterval;
-                _movement.MoveTo(_target.position);
-            }
-
-            _animation.SetMoving(true);
-
-            _debugTimer -= Time.deltaTime;
-            if (_debugTimer <= 0f)
-            {
-                _debugTimer = _debugInterval;
-                LoggerManager.Info(LogCategory.Enemy, $"Chasing. Distance: {distance:F1} m (attack range {_attackRange} m). Agent: {_movement.GetDebugInfo()}", this);
-            }
-        }
-
-        private void UpdateAttacking()
-        {
-            if (_target == null) return;
-
-            _movement.FaceTowards(_target.position, Time.deltaTime);
-
-            float distance = GetFlatDistanceToTarget();
-            if (distance > _attackRange + _attackRangeBuffer)
-            {
-                LoggerManager.Info(LogCategory.Enemy, $"Target too far: {distance:F1} m. Back to chasing.", this);
-                EnterState(EnemyState.Chasing);
-            }
-        }
-
-        private float GetFlatDistanceToTarget()
-        {
-            Vector3 offset = _target.position - transform.position;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
-
-        /// <summary>Right-click the component title in Play mode to print the full state.</summary>
         [ContextMenu("Log Debug Info")]
         private void LogDebugInfo()
         {
-            LoggerManager.Info(LogCategory.Enemy, $"STATE: {_state}\n" +
-                      $"Target: {(_target != null ? _target.name : "NULL")}\n" +
-                      $"GameManager: {(GameManager.Instance != null ? "found, IsHostile = " + GameManager.Instance.IsHostile : "NOT FOUND")}\n" +
-                      $"Subscribed: {_subscribedToGameManager}\n" +
-                      $"Distance to target: {(_target != null ? GetFlatDistanceToTarget().ToString("F1") + " m" : "n/a")}\n" +
-                      $"Agent: {_movement.GetDebugInfo()}\n" +
-                      $"IsMoving: {_animation.IsMoving}, IsShooting: {_animation.IsShooting}", this);
+            LoggerManager.Info(LogCategory.Enemy,
+                $"STATE: {State}\n" +
+                $"Target: {(_target != null ? _target.name : "NULL")}\n" +
+                $"GameManager: {(GameManager.Instance != null ? "found, IsHostile = " + GameManager.Instance.IsHostile : "NOT FOUND")}\n" +
+                $"Subscribed: {_subscribedToGameManager}\n" +
+                $"Combat Active: {_combat != null && _combat.IsChasing || _combat != null && _combat.IsShooting}\n" +
+                $"Line Of Sight: {_combat != null && GetComponent<EnemyDetection>().HasLineOfSight}\n" +
+                $"Shooting: {_combat != null && _combat.IsShooting}\n" +
+                $"Agent: {_movement.GetDebugInfo()}\n" +
+                $"IsMoving: {_animation.IsMoving}, IsShooting: {_animation.IsShooting}", this);
         }
-
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position, _attackRange);
-
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, _attackRange + _attackRangeBuffer);
-
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(transform.position, _patrolRadius);
-
-        }
+        #endregion
     }
 }
