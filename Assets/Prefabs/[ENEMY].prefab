@@ -17,6 +17,9 @@ GameObject:
   - component: {fileID: 3556418254898340885}
   - component: {fileID: 1830190243064342611}
   - component: {fileID: 3133609153740707610}
+  - component: {fileID: 5821736617498224780}
+  - component: {fileID: 7085574475707569755}
+  - component: {fileID: 3040262597628984781}
   m_Layer: 0
   m_Name: '[ENEMY]'
   m_TagString: Untagged
@@ -79,7 +82,6 @@ MonoBehaviour:
   _turnSpeed: 8
   _sampleDistance: 2
   _startSnapDistance: 5
-  _debugLogs: 1
 --- !u!114 &3242032681852515404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93,7 +95,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   _maxHealth: 100
-  _debugLogs: 1
 --- !u!114 &3903340659473312522
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114,14 +115,20 @@ MonoBehaviour:
   _bulletSpeed: 30
   _damage: 10
   _range: 60
-  _fireRate: 1
-  _firstShotDelay: 0.4
-  _spreadAngle: 2
-  _aimOffset: {x: 0, y: 0, z: 0}
   _hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  _debugLogs: 1
+  _fireRate: 1
+  _firstShotDelay: 0.4
+  _missChance: 0.25
+  _longRangeMissChance: 0.65
+  _distanceForMaxInaccuracy: 30
+  _minMissOffset: 1.5
+  _maxMissOffset: 4
+  _missClearance: 0.5
+  _spreadAngle: 2
+  _aimOffset: {x: 0, y: 0, z: 0}
+  _logEveryShot: 1
 --- !u!114 &8719090112035619322
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -138,7 +145,6 @@ MonoBehaviour:
   _isMovingParameter: IsMoving
   _isShootingParameter: IsShooting
   _dieTriggerParameter: Die
-  _debugLogs: 1
 --- !u!114 &3556418254898340885
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,17 +158,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   _target: {fileID: 0}
-  _patrolRadius: 10
-  _minPatrolWaitTime: 0
-  _maxPatrolWaitTime: 0.25
-  _navMeshSampleDistance: 2
-  _destinationAttempts: 10
-  _attackRange: 12
-  _attackRangeBuffer: 2
-  _repathInterval: 0.2
   _destroyDelay: 5
-  _debugLogs: 1
-  _debugInterval: 1
 --- !u!82 &1830190243064342611
 AudioSource:
   m_ObjectHideFlags: 0
@@ -283,6 +279,56 @@ CapsuleCollider:
   m_Height: 1.7855264
   m_Direction: 1
   m_Center: {x: 0, y: 0.88744825, z: 0.057117164}
+--- !u!114 &5821736617498224780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662616602733218147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b7d885e28157848994c42dc0f84070, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sandbox.Runtime.Enemy.EnemyDetection
+  _raycastOriginOffset: {x: 0, y: 1.2, z: 0}
+  _lineOfSightMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &7085574475707569755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662616602733218147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89d5c3ab74adca6458681156eda644d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sandbox.Runtime.Enemy.EnemyCombat
+  _repathInterval: 0.2
+  _debugInterval: 1
+--- !u!114 &3040262597628984781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662616602733218147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8468cf500e76c234d82913b43d8d1605, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sandbox.Runtime.Enemy.EnemyPassive
+  _patrolRadius: 8
+  _minPatrolWaitTime: 1
+  _maxPatrolWaitTime: 4
+  _navMeshSampleDistance: 2
+  _destinationAttempts: 10
+  _minLookInterval: 3
+  _maxLookInterval: 8
+  _lookDuration: 2
 --- !u!1 &1246460249793940596
 GameObject:
   m_ObjectHideFlags: 0
@@ -312,8 +358,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1246460249793940596}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.4303364, y: -0.44799, z: -0.5610149, w: 0.5471544}
-  m_LocalPosition: {x: 0.03187277, y: 0.16769545, z: 0.070160575}
+  m_LocalRotation: {x: 0.37096635, y: -0.4354388, z: -0.51610297, w: -0.63750666}
+  m_LocalPosition: {x: 0.007, y: 0.163, z: 0.048}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -321,8 +367,8 @@ Transform:
   - {fileID: 5549222510205128658}
   - {fileID: 82184561394428869}
   - {fileID: 6650648688883724401}
-  m_Father: {fileID: 1026617910196539432}
-  m_LocalEulerAnglesHint: {x: -76.8, y: -1.854, z: -89.963}
+  m_Father: {fileID: 5599821040354654755}
+  m_LocalEulerAnglesHint: {x: -67.287, y: -333.501, z: 60.174}
 --- !u!54 &4375162912022538226
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -534,6 +580,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   _reloadDuration: 1.8
   _reloadAngle: 40
+  _alertEnemiesOnShot: 1
   OnFired:
     m_PersistentCalls:
       m_Calls: []
@@ -1872,8 +1919,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 6502182839619065283, guid: 9effe6c1345f2dd4492bd835a1be4f96, type: 3}
-      insertIndex: 0
+    - targetCorrespondingSourceObject: {fileID: 1852576806548013000, guid: 9effe6c1345f2dd4492bd835a1be4f96, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 8262558147933094355}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9effe6c1345f2dd4492bd835a1be4f96, type: 3}
@@ -1882,9 +1929,9 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 9effe6c1345f2dd4492bd835a1be4f96, type: 3}
   m_PrefabInstance: {fileID: 6053721199567111659}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &1026617910196539432 stripped
+--- !u!4 &5599821040354654755 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 6502182839619065283, guid: 9effe6c1345f2dd4492bd835a1be4f96, type: 3}
+  m_CorrespondingSourceObject: {fileID: 1852576806548013000, guid: 9effe6c1345f2dd4492bd835a1be4f96, type: 3}
   m_PrefabInstance: {fileID: 6053721199567111659}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &6019511865423323648 stripped

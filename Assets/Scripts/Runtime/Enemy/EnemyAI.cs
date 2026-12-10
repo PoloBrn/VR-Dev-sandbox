@@ -180,6 +180,7 @@ namespace Sandbox.Runtime.Enemy
             {
                 _passive.SetPassiveActive(false, _target);
                 _combat.SetCombatActive(true, _target);
+                _weapon.SetGunActive(true);
 
                 _state = EnemyState.Chasing;
 
